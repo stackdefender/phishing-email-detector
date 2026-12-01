@@ -1,0 +1,159 @@
+<section id="scannerView" data-section="scanner" class="spa-section {% if active_page != 'scanner' %}spa-hidden{% endif %}">
+  <div class="section-banner">
+    <h2 class="section-banner-title">Email Threat Scanner</h2>
+    <p class="section-banner-sub">Analyze email text, suspicious keywords, and embedded URLs using the trained ML classifier</p>
+  </div>
+
+  <div class="scanner-layout">
+    <!-- Input Form Card -->
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Email Inspection Input</h2>
+          <p class="panel-subtitle">Untrusted content is processed statically without rendering HTML or visiting links</p>
+        </div>
+      </div>
+
+      <div class="preset-bar">
+        <span class="preset-label">Quick Test Presets:</span>
+        <button type="button" class="btn btn-chip" data-preset="phishing_paypal">Phishing: PayPal Alert</button>
+        <button type="button" class="btn btn-chip" data-preset="phishing_bec">Phishing: IP & Shortener</button>
+        <button type="button" class="btn btn-chip" data-preset="safe_github">Safe: GitHub CI</button>
+        <button type="button" class="btn btn-chip" data-preset="safe_bank">Safe: Bank Statement</button>
+      </div>
+
+      <form id="emailScanForm" class="scan-form" novalidate>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="emailSubject" class="form-label">Email Subject</label>
+            <input
+              type="text"
+              id="emailSubject"
+              name="subject"
+              class="form-control"
+              placeholder="e.g., Urgent: Verify your Microsoft 365 account"
+              maxlength="500"
+            >
+          </div>
+
+          <div class="form-group">
+            <label for="emailSender" class="form-label">Sender Email Address</label>
+            <input
+              type="email"
+              id="emailSender"
+              name="sender"
+              class="form-control"
+              placeholder="e.g., security@paypa1-verification.tk"
+              maxlength="320"
+            >
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="emailBody" class="form-label">Email Body <span class="required-star">*</span></label>
+          <textarea
+            id="emailBody"
+            name="body"
+            rows="9"
+            class="form-control code-textarea"
+            placeholder="Paste the suspicious or legitimate email message content here..."
+            required
+          ></textarea>
+        </div>
+
+        <div id="scannerErrorBox" class="alert-box alert-error hidden" role="alert"></div>
+
+        <div class="form-actions">
+          <button type="submit" id="analyzeEmailBtn" class="btn btn-primary">
+            <span class="btn-spinner hidden" id="analyzeSpinner"></span>
+            <span id="analyzeBtnText">Analyze Email</span>
+          </button>
+          <button type="button" id="clearEmailBtn" class="btn btn-outline">Clear</button>
+        </div>
+      </form>
+    </article>
+
+    <!-- Results Card -->
+    <article class="panel-card" id="scanResultPanel">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">ML Prediction & Forensic Breakdown</h2>
+          <p class="panel-subtitle">Real-time Scikit-learn classification and indicator highlighting</p>
+        </div>
+        <span id="scanTimestamp" class="muted-text">Awaiting submission</span>
+      </div>
+
+      <!-- Empty State -->
+      <div id="scanEmptyState" class="empty-state">
+        <img src="{{ url_for('static', filename='images/shield-logo.svg') }}" alt="" class="empty-icon">
+        <h3>Ready for Email Analysis</h3>
+        <p>Enter an email subject, sender, and body (or pick a test preset) and click <strong>Analyze Email</strong> to run the trained TF-IDF classifier.</p>
+      </div>
+
+      <!-- Result Content -->
+      <div id="scanResultContent" class="hidden">
+        <div id="verdictBanner" class="verdict-banner">
+          <div>
+            <div class="verdict-eyebrow">ML Classification Verdict</div>
+            <div id="verdictLabel" class="verdict-title">--</div>
+          </div>
+          <div class="verdict-confidence-box">
+            <div class="verdict-eyebrow">Confidence Score</div>
+            <div id="confidenceValue" class="confidence-number">--%</div>
+          </div>
+        </div>
+
+        <div class="prob-meter-wrap">
+          <div class="prob-labels">
+            <span>Phishing Probability: <strong id="phishProbText">--%</strong></span>
+            <span>Safe Probability: <strong id="safeProbText">--%</strong></span>
+          </div>
+          <div class="prob-bar">
+            <div id="phishProbFill" class="prob-fill-danger" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Extracted Textual Metrics -->
+        <div class="mini-metrics-grid">
+          <div class="mini-metric">
+            <span class="mini-label">Suspicious Keywords</span>
+            <strong id="metricKeywordCount">0</strong>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-label">Extracted URLs</span>
+            <strong id="metricUrlCount">0</strong>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-label">Suspicious URLs</span>
+            <strong id="metricSuspiciousUrlCount">0</strong>
+          </div>
+          <div class="mini-metric">
+            <span class="mini-label">Sender Domain</span>
+            <strong id="metricSenderDomain">--</strong>
+          </div>
+        </div>
+
+        <!-- Highlighted Content -->
+        <div class="subpanel">
+          <h3 class="subpanel-title">Highlighted Email Content</h3>
+          <p class="subpanel-hint">
+            <mark class="hl-keyword">Keywords</mark> and <mark class="hl-url">URLs</mark> are safely highlighted with HTML escaping.
+          </p>
+          <div id="highlightedPreview" class="highlighted-preview"></div>
+        </div>
+
+        <!-- Suspicious Keywords List -->
+        <div class="subpanel">
+          <h3 class="subpanel-title">Detected Suspicious Keywords</h3>
+          <div id="keywordsContainer" class="tags-wrap"></div>
+        </div>
+
+        <!-- URL Analysis Breakdown -->
+        <div class="subpanel">
+          <h3 class="subpanel-title">Embedded URL Analysis</h3>
+          <div id="emailUrlsContainer" class="url-cards-stack"></div>
+        </div>
+      </div>
+    </article>
+  </div>
+</section>

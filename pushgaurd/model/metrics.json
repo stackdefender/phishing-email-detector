@@ -1,0 +1,179 @@
+{
+  "algorithm": "Logistic Regression",
+  "vectorizer": "TF-IDF (1-2 n-grams, max_features=5000)",
+  "trained_at": "2026-12-01 16:43:07 UTC",
+  "dataset_file": "emails.csv",
+  "dataset": {
+    "raw_records": 295,
+    "missing_or_invalid_removed": 0,
+    "duplicates_removed": 0,
+    "clean_records": 295,
+    "phishing_records": 174,
+    "safe_records": 121
+  },
+  "split": {
+    "train_size": 236,
+    "test_size": 59,
+    "test_ratio": 0.2,
+    "vocabulary_size": 1168
+  },
+  "accuracy": 0.9831,
+  "precision": 1.0,
+  "recall": 0.9714,
+  "f1_score": 0.9855,
+  "confusion_matrix": {
+    "labels": [
+      "Safe",
+      "Phishing"
+    ],
+    "matrix": [
+      [
+        24,
+        0
+      ],
+      [
+        1,
+        34
+      ]
+    ],
+    "true_negative": 24,
+    "false_positive": 0,
+    "false_negative": 1,
+    "true_positive": 34
+  },
+  "classification_report": {
+    "Safe": {
+      "precision": 0.96,
+      "recall": 1.0,
+      "f1_score": 0.9796,
+      "support": 24
+    },
+    "Phishing": {
+      "precision": 1.0,
+      "recall": 0.9714,
+      "f1_score": 0.9855,
+      "support": 35
+    },
+    "macro avg": {
+      "precision": 0.98,
+      "recall": 0.9857,
+      "f1_score": 0.9825,
+      "support": 59
+    },
+    "weighted avg": {
+      "precision": 0.9837,
+      "recall": 0.9831,
+      "f1_score": 0.9831,
+      "support": 59
+    }
+  },
+  "comparison_baseline": {
+    "algorithm": "Multinomial Naive Bayes",
+    "accuracy": 0.9661,
+    "precision": 0.9714,
+    "recall": 0.9714,
+    "f1_score": 0.9714
+  },
+  "top_features": {
+    "phishing": [
+      {
+        "term": "verify",
+        "weight": 1.3549
+      },
+      {
+        "term": "http",
+        "weight": 1.2737
+      },
+      {
+        "term": "click",
+        "weight": 1.0113
+      },
+      {
+        "term": "tk",
+        "weight": 0.9987
+      },
+      {
+        "term": "pw",
+        "weight": 0.9812
+      },
+      {
+        "term": "icu",
+        "weight": 0.9533
+      },
+      {
+        "term": "xyz",
+        "weight": 0.9461
+      },
+      {
+        "term": "cf",
+        "weight": 0.9424
+      },
+      {
+        "term": "ga",
+        "weight": 0.9093
+      },
+      {
+        "term": "urgent",
+        "weight": 0.9072
+      },
+      {
+        "term": "confirm",
+        "weight": 0.8847
+      },
+      {
+        "term": "immediately",
+        "weight": 0.8784
+      }
+    ],
+    "safe": [
+      {
+        "term": "com",
+        "weight": 4.0577
+      },
+      {
+        "term": "org",
+        "weight": 1.4172
+      },
+      {
+        "term": "www",
+        "weight": 1.1712
+      },
+      {
+        "term": "https www",
+        "weight": 1.1712
+      },
+      {
+        "term": "edu",
+        "weight": 1.0619
+      },
+      {
+        "term": "university edu",
+        "weight": 1.0619
+      },
+      {
+        "term": "tech",
+        "weight": 1.0336
+      },
+      {
+        "term": "acme tech",
+        "weight": 0.9989
+      },
+      {
+        "term": "tech com",
+        "weight": 0.9989
+      },
+      {
+        "term": "university",
+        "weight": 0.9814
+      },
+      {
+        "term": "acme",
+        "weight": 0.9405
+      },
+      {
+        "term": "monthly",
+        "weight": 0.8859
+      }
+    ]
+  }
+}

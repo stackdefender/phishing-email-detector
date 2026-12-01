@@ -1,0 +1,118 @@
+<section id="dashboardView" data-section="dashboard" class="spa-section {% if active_page != 'dashboard' %}spa-hidden{% endif %}">
+  <!-- KPI Stat Cards -->
+  <div class="stats-grid">
+    <article class="stat-card">
+      <div class="stat-card-top">
+        <span class="stat-label">Total Emails Analyzed</span>
+        <span class="stat-badge badge-blue">SQLite Live</span>
+      </div>
+      <div id="dashTotalEmails" class="stat-value">--</div>
+      <div class="stat-meta">Persisted scan records</div>
+    </article>
+
+    <article class="stat-card stat-card-danger">
+      <div class="stat-card-top">
+        <span class="stat-label">Phishing Emails Detected</span>
+        <span class="stat-badge badge-danger">Threats</span>
+      </div>
+      <div id="dashPhishingCount" class="stat-value text-danger">--</div>
+      <div id="dashPhishingRate" class="stat-meta">0.0% detection share</div>
+    </article>
+
+    <article class="stat-card stat-card-safe">
+      <div class="stat-card-top">
+        <span class="stat-label">Safe Emails Detected</span>
+        <span class="stat-badge badge-safe">Clean</span>
+      </div>
+      <div id="dashSafeCount" class="stat-value text-safe">--</div>
+      <div id="dashSafeRate" class="stat-meta">0.0% legitimate share</div>
+    </article>
+
+    <article class="stat-card stat-card-cyan">
+      <div class="stat-card-top">
+        <span class="stat-label">Model Accuracy</span>
+        <span id="dashAlgorithmBadge" class="stat-badge badge-cyan">ML Model</span>
+      </div>
+      <div id="dashModelAccuracy" class="stat-value text-cyan">--%</div>
+      <div id="dashDatasetInfo" class="stat-meta">Held-out test evaluation</div>
+    </article>
+  </div>
+
+  <!-- Charts & Quick Actions -->
+  <div class="grid-2-col">
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Detection Distribution</h2>
+          <p class="panel-subtitle">Phishing vs. Safe ratio across analyzed emails</p>
+        </div>
+        <button id="refreshDashboardBtn" class="btn btn-outline btn-sm" type="button">Refresh</button>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="dashboardDistributionChart" width="420" height="240" aria-label="Detection Distribution Chart"></canvas>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Security Operations</h2>
+          <p class="panel-subtitle">Launch deep email inspection or URL threat checks</p>
+        </div>
+      </div>
+      <div class="quick-actions-grid">
+        <a href="{{ url_for('scanner_page') }}" data-nav-section="scanner" class="quick-action-tile">
+          <div class="tile-title">Scan Suspicious Email</div>
+          <p class="tile-desc">Run TF-IDF + Logistic Regression classification with keyword and URL extraction.</p>
+          <span class="tile-link">Open Email Scanner &rarr;</span>
+        </a>
+        <a href="{{ url_for('url_analyzer_page') }}" data-nav-section="url_analyzer" class="quick-action-tile">
+          <div class="tile-title">Inspect Embedded URLs</div>
+          <p class="tile-desc">Check for IP-based hosts, URL shorteners, missing HTTPS, and lookalike domains.</p>
+          <span class="tile-link">Open URL Analyzer &rarr;</span>
+        </a>
+        <a href="{{ url_for('performance_page') }}" data-nav-section="performance" class="quick-action-tile">
+          <div class="tile-title">Evaluate ML Metrics</div>
+          <p class="tile-desc">View real precision, recall, F1-score, and graphical confusion matrix.</p>
+          <span class="tile-link">View Model Performance &rarr;</span>
+        </a>
+        <a href="{{ url_for('history_page') }}" data-nav-section="history" class="quick-action-tile">
+          <div class="tile-title">Audit Scan History</div>
+          <p class="tile-desc">Search past email verdicts, inspect threat flags, or clear SQLite logs.</p>
+          <span class="tile-link">Open Analysis History &rarr;</span>
+        </a>
+      </div>
+    </article>
+  </div>
+
+  <!-- Recent Email Analysis History -->
+  <article class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Recent Email Analysis History</h2>
+        <p class="panel-subtitle">Latest emails classified by the ML backend</p>
+      </div>
+      <a href="{{ url_for('history_page') }}" data-nav-section="history" class="btn btn-outline btn-sm">View Full History</a>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Classification</th>
+            <th>Subject</th>
+            <th>Sender</th>
+            <th>Confidence</th>
+            <th>URLs</th>
+            <th>Analyzed At</th>
+          </tr>
+        </thead>
+        <tbody id="dashRecentHistoryBody">
+          <tr>
+            <td colspan="6" class="empty-cell">Loading recent email analyses...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+</section>

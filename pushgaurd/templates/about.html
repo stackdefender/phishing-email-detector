@@ -1,0 +1,70 @@
+<section id="aboutView" data-section="about" class="spa-section {% if active_page != 'about' %}spa-hidden{% endif %}">
+  <div class="section-banner">
+    <h2 class="section-banner-title">About PhishGuard AI</h2>
+    <p class="section-banner-sub">College Cybersecurity Internship Project — Machine Learning Phishing Email Detection System</p>
+  </div>
+
+  <div class="grid-2-col">
+    <article class="panel-card">
+      <h2 class="panel-title">Project Overview & Objectives</h2>
+      <p class="prose-p">
+        <strong>PhishGuard AI</strong> is an end-to-end cybersecurity web application built to detect phishing emails
+        using Natural Language Processing (NLP), supervised Machine Learning, and static URL threat heuristics.
+      </p>
+      <ul class="styled-list">
+        <li>Classify emails as <strong>Phishing</strong> or <strong>Safe</strong> using a trained Scikit-learn model.</li>
+        <li>Extract textual, urgency-keyword, and URL-based risk features safely offline.</li>
+        <li>Expose clean REST APIs via Flask with SQLite persistence for auditing past scans.</li>
+        <li>Visualize real test-split accuracy, precision, recall, F1-score, and confusion matrix.</li>
+      </ul>
+    </article>
+
+    <article class="panel-card">
+      <h2 class="panel-title">Technology Stack</h2>
+      <div class="stack-grid">
+        <div class="stack-item">
+          <div class="stack-cat">Backend & Persistence</div>
+          <div class="stack-val">Python, Flask, SQLite3</div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-cat">Machine Learning</div>
+          <div class="stack-val">Scikit-learn, Pandas, NumPy, Joblib</div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-cat">NLP & Classification</div>
+          <div class="stack-val">TF-IDF Vectorizer (1-2 n-grams), Logistic Regression</div>
+        </div>
+        <div class="stack-item">
+          <div class="stack-cat">Frontend Interface</div>
+          <div class="stack-val">HTML5, CSS3, Vanilla JS, Canvas Charts</div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <article class="panel-card">
+    <h2 class="panel-title">Machine Learning & Security Architecture</h2>
+    <div class="pipeline-steps">
+      <div class="pipeline-step">
+        <span class="step-num">01</span>
+        <h3>Dataset Cleaning</h3>
+        <p>Loads CSV datasets, normalizes labels, strips HTML tags, drops missing records, and removes duplicates.</p>
+      </div>
+      <div class="pipeline-step">
+        <span class="step-num">02</span>
+        <h3>TF-IDF Vectorization</h3>
+        <p>Fits a 5,000-feature unigram/bigram TF-IDF vectorizer strictly on the 80% training split to prevent leakage.</p>
+      </div>
+      <div class="pipeline-step">
+        <span class="step-num">03</span>
+        <h3>Model Training & Export</h3>
+        <p>Trains Logistic Regression (and compares Multinomial Naive Bayes), evaluates on the 20% test set, and saves Joblib artifacts.</p>
+      </div>
+      <div class="pipeline-step">
+        <span class="step-num">04</span>
+        <h3>Static Safe Inspection</h3>
+        <p>Treats email bodies and URLs as untrusted input—never executes scripts, resolves DNS, or opens external links.</p>
+      </div>
+    </div>
+  </article>
+</section>

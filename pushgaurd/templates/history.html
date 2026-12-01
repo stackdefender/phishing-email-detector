@@ -1,0 +1,59 @@
+<section id="historyView" data-section="history" class="spa-section {% if active_page != 'history' %}spa-hidden{% endif %}">
+  <div class="section-banner">
+    <h2 class="section-banner-title">Email Analysis History</h2>
+    <p class="section-banner-sub">SQLite-persisted log of every email scanned through the detection engine</p>
+  </div>
+
+  <article class="panel-card">
+    <div class="history-toolbar">
+      <div class="history-filters">
+        <input
+          type="search"
+          id="historySearchInput"
+          class="form-control search-input"
+          placeholder="Search by subject, sender, or preview..."
+        >
+        <select id="historyFilterSelect" class="form-control filter-select" aria-label="Filter by classification">
+          <option value="">All Classifications</option>
+          <option value="phishing">Phishing Only</option>
+          <option value="safe">Safe Only</option>
+        </select>
+        <button id="refreshHistoryBtn" type="button" class="btn btn-outline">Refresh</button>
+      </div>
+      <button id="clearHistoryBtn" type="button" class="btn btn-danger">Clear History</button>
+    </div>
+
+    <div class="table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Classification</th>
+            <th>Confidence</th>
+            <th>Subject</th>
+            <th>Sender</th>
+            <th>URLs</th>
+            <th>Date (UTC)</th>
+            <th>Inspect</th>
+          </tr>
+        </thead>
+        <tbody id="historyTableBody">
+          <tr>
+            <td colspan="8" class="empty-cell">Loading analysis history...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- Record Inspection Modal -->
+  <div id="historyDetailModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="panel-title">Analysis Record Details</h2>
+        <button id="closeModalBtn" type="button" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="modalBody" class="modal-body"></div>
+    </div>
+  </div>
+</section>

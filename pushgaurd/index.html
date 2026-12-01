@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishGuard AI | Phishing Email Detection System</title>
+  <link rel="icon" type="image/svg+xml" href="./pushgaurd/static/images/shield-logo.svg">
+  <link rel="stylesheet" href="./pushgaurd/static/css/style.css" onerror="this.onerror=null;this.href='./static/css/style.css';">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Mobile Sidebar Backdrop -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Navigation Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <img src="./pushgaurd/static/images/shield-logo.svg" onerror="this.onerror=null;this.src='./static/images/shield-logo.svg';" alt="PhishGuard Shield" class="brand-logo">
+        <div>
+          <div class="brand-title">PhishGuard <span class="accent-cyan">AI</span></div>
+          <div class="brand-subtitle">Cyber Threat Console</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a href="#dashboard" data-nav-section="dashboard" class="nav-link active">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="3" width="7" height="9" rx="1"/>
+            <rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/>
+            <rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <a href="#scanner" data-nav-section="scanner" class="nav-link">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+            <polyline points="22,6 12,13 2,6"/>
+          </svg>
+          <span>Email Scanner</span>
+        </a>
+
+        <a href="#url-analyzer" data-nav-section="url_analyzer" class="nav-link">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span>URL Analyzer</span>
+        </a>
+
+        <a href="#performance" data-nav-section="performance" class="nav-link">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="20" x2="18" y2="10"/>
+            <line x1="12" y1="20" x2="12" y2="4"/>
+            <line x1="6" y1="20" x2="6" y2="14"/>
+          </svg>
+          <span>Model Performance</span>
+        </a>
+
+        <a href="#history" data-nav-section="history" class="nav-link">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <polyline points="12 6 12 12 16 14"/>
+          </svg>
+          <span>Analysis History</span>
+        </a>
+
+        <a href="#about" data-nav-section="about" class="nav-link">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="16" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12.01" y2="8"/>
+          </svg>
+          <span>About Project</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div id="backendStatusPill" class="status-pill status-checking">
+          <span class="pulse-dot"></span>
+          <span id="backendStatusText">Checking ML Backend...</span>
+        </div>
+        <div class="sidebar-note">Static Offline URL Inspection</div>
+        <button id="openBackendConfigSidebarBtn" type="button" class="btn btn-outline btn-sm sidebar-config-btn">
+          Configure Backend API
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="menu-toggle" type="button" aria-label="Toggle Navigation">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="22" height="22">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+          </button>
+          <div>
+            <h1 id="topbarHeading" class="page-heading">Threat Operations Dashboard</h1>
+            <p id="topbarSubheading" class="page-subheading">Live detection metrics from SQLite history &amp; Scikit-learn evaluation</p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button id="backendConfigBtn" type="button" class="btn btn-outline btn-sm">Backend API</button>
+          <button id="viewModeToggleBtn" type="button" class="btn btn-outline btn-sm">View All in One</button>
+          <a href="#scanner" data-nav-section="scanner" class="btn btn-primary btn-sm">
+            <span>+ Scan Email</span>
+          </a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        <!-- Backend Offline Warning Banner (shown only when backend API is unreachable) -->
+        <div id="backendOfflineBanner" class="alert-box alert-warning hidden" role="status">
+          <div class="offline-banner-inner">
+            <div>
+              <strong>ML Backend Unavailable:</strong> Could not reach the Flask ML API (<span id="offlineApiUrlLabel" class="mono-text">https://phishing-email-detector-2itj.onrender.com</span>).
+              Real ML predictions, model metrics, and SQLite history are disabled until the Render backend responds.
+            </div>
+            <div class="topbar-actions">
+              <button id="retryBackendBtn" type="button" class="btn btn-outline btn-sm">Retry Connection</button>
+              <button id="offlineConfigureBtn" type="button" class="btn btn-outline btn-sm">Change Backend URL</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="spaRoot" data-initial-section="dashboard">
+          <!-- ==================== 1. DASHBOARD ==================== -->
+          <section id="dashboardView" data-section="dashboard" class="spa-section">
+            <div class="stats-grid">
+              <article class="stat-card">
+                <div class="stat-card-top">
+                  <span class="stat-label">Total Emails Analyzed</span>
+                  <span class="stat-badge badge-blue">SQLite Live</span>
+                </div>
+                <div id="dashTotalEmails" class="stat-value">--</div>
+                <div class="stat-meta">Persisted scan records</div>
+              </article>
+
+              <article class="stat-card stat-card-danger">
+                <div class="stat-card-top">
+                  <span class="stat-label">Phishing Emails Detected</span>
+                  <span class="stat-badge badge-danger">Threats</span>
+                </div>
+                <div id="dashPhishingCount" class="stat-value text-danger">--</div>
+                <div id="dashPhishingRate" class="stat-meta">Awaiting backend</div>
+              </article>
+
+              <article class="stat-card stat-card-safe">
+                <div class="stat-card-top">
+                  <span class="stat-label">Safe Emails Detected</span>
+                  <span class="stat-badge badge-safe">Clean</span>
+                </div>
+                <div id="dashSafeCount" class="stat-value text-safe">--</div>
+                <div id="dashSafeRate" class="stat-meta">Awaiting backend</div>
+              </article>
+
+              <article class="stat-card stat-card-cyan">
+                <div class="stat-card-top">
+                  <span class="stat-label">Model Accuracy</span>
+                  <span id="dashAlgorithmBadge" class="stat-badge badge-cyan">ML Model</span>
+                </div>
+                <div id="dashModelAccuracy" class="stat-value text-cyan">--%</div>
+                <div id="dashDatasetInfo" class="stat-meta">Held-out test evaluation</div>
+              </article>
+            </div>
+
+            <div class="grid-2-col">
+              <article class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Detection Distribution</h2>
+                    <p class="panel-subtitle">Phishing vs. Safe ratio across analyzed emails</p>
+                  </div>
+                  <button id="refreshDashboardBtn" class="btn btn-outline btn-sm" type="button">Refresh</button>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="dashboardDistributionChart" width="420" height="240" aria-label="Detection Distribution Chart"></canvas>
+                </div>
+              </article>
+
+              <article class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Security Operations</h2>
+                    <p class="panel-subtitle">Launch deep email inspection or URL threat checks</p>
+                  </div>
+                </div>
+                <div class="quick-actions-grid">
+                  <a href="#scanner" data-nav-section="scanner" class="quick-action-tile">
+                    <div class="tile-title">Scan Suspicious Email</div>
+                    <p class="tile-desc">Run TF-IDF + Logistic Regression classification with keyword and URL extraction.</p>
+                    <span class="tile-link">Open Email Scanner &rarr;</span>
+                  </a>
+                  <a href="#url-analyzer" data-nav-section="url_analyzer" class="quick-action-tile">
+                    <div class="tile-title">Inspect Embedded URLs</div>
+                    <p class="tile-desc">Check for IP-based hosts, URL shorteners, missing HTTPS, and lookalike domains.</p>
+                    <span class="tile-link">Open URL Analyzer &rarr;</span>
+                  </a>
+                  <a href="#performance" data-nav-section="performance" class="quick-action-tile">
+                    <div class="tile-title">Evaluate ML Metrics</div>
+                    <p class="tile-desc">View real precision, recall, F1-score, and graphical confusion matrix.</p>
+                    <span class="tile-link">View Model Performance &rarr;</span>
+                  </a>
+                  <a href="#history" data-nav-section="history" class="quick-action-tile">
+                    <div class="tile-title">Audit Scan History</div>
+                    <p class="tile-desc">Search past email verdicts, inspect threat flags, or clear SQLite logs.</p>
+                    <span class="tile-link">Open Analysis History &rarr;</span>
+                  </a>
+                </div>
+              </article>
+            </div>
+
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Recent Email Analysis History</h2>
+                  <p class="panel-subtitle">Latest emails classified by the ML backend</p>
+                </div>
+                <a href="#history" data-nav-section="history" class="btn btn-outline btn-sm">View Full History</a>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Classification</th>
+                      <th>Subject</th>
+                      <th>Sender</th>
+                      <th>Confidence</th>
+                      <th>URLs</th>
+                      <th>Analyzed At</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashRecentHistoryBody">
+                    <tr>
+                      <td colspan="6" class="empty-cell">Loading recent email analyses...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+          </section>
+
+          <!-- ==================== 2. EMAIL SCANNER ==================== -->
+          <section id="scannerView" data-section="scanner" class="spa-section spa-hidden">
+            <div class="section-banner">
+              <h2 class="section-banner-title">Email Threat Scanner</h2>
+              <p class="section-banner-sub">Analyze email text, suspicious keywords, and embedded URLs using the trained ML classifier</p>
+            </div>
+
+            <div class="scanner-layout">
+              <article class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Email Inspection Input</h2>
+                    <p class="panel-subtitle">Untrusted content is processed statically without rendering HTML or visiting links</p>
+                  </div>
+                </div>
+
+                <div class="preset-bar">
+                  <span class="preset-label">Quick Test Presets:</span>
+                  <button type="button" class="btn btn-chip" data-preset="phishing_paypal">Phishing: PayPal Alert</button>
+                  <button type="button" class="btn btn-chip" data-preset="phishing_bec">Phishing: IP &amp; Shortener</button>
+                  <button type="button" class="btn btn-chip" data-preset="safe_github">Safe: GitHub CI</button>
+                  <button type="button" class="btn btn-chip" data-preset="safe_bank">Safe: Bank Statement</button>
+                </div>
+
+                <form id="emailScanForm" class="scan-form" novalidate>
+                  <div class="form-row-2">
+                    <div class="form-group">
+                      <label for="emailSubject" class="form-label">Email Subject</label>
+                      <input
+                        type="text"
+                        id="emailSubject"
+                        name="subject"
+                        class="form-control"
+                        placeholder="e.g., Urgent: Verify your Microsoft 365 account"
+                        maxlength="500"
+                      >
+                    </div>
+
+                    <div class="form-group">
+                      <label for="emailSender" class="form-label">Sender Email Address</label>
+                      <input
+                        type="email"
+                        id="emailSender"
+                        name="sender"
+                        class="form-control"
+                        placeholder="e.g., security@paypa1-verification.tk"
+                        maxlength="320"
+                      >
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="emailBody" class="form-label">Email Body <span class="required-star">*</span></label>
+                    <textarea
+                      id="emailBody"
+                      name="body"
+                      rows="9"
+                      class="form-control code-textarea"
+                      placeholder="Paste the suspicious or legitimate email message content here..."
+                      required
+                    ></textarea>
+                  </div>
+
+                  <div id="scannerErrorBox" class="alert-box alert-error hidden" role="alert"></div>
+
+                  <div class="form-actions">
+                    <button type="submit" id="analyzeEmailBtn" class="btn btn-primary">
+                      <span class="btn-spinner hidden" id="analyzeSpinner"></span>
+                      <span id="analyzeBtnText">Analyze Email</span>
+                    </button>
+                    <button type="button" id="clearEmailBtn" class="btn btn-outline">Clear</button>
+                  </div>
+                </form>
+              </article>
+
+              <article class="panel-card" id="scanResultPanel">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">ML Prediction &amp; Forensic Breakdown</h2>
+                    <p class="panel-subtitle">Real-time Scikit-learn classification and indicator highlighting</p>
+                  </div>
+                  <span id="scanTimestamp" class="muted-text">Awaiting submission</span>
+                </div>
+
+                <div id="scanEmptyState" class="empty-state">
+                  <img src="./pushgaurd/static/images/shield-logo.svg" onerror="this.onerror=null;this.src='./static/images/shield-logo.svg';" alt="" class="empty-icon">
+                  <h3>Ready for Email Analysis</h3>
+                  <p>Enter an email subject, sender, and body (or pick a test preset) and click <strong>Analyze Email</strong> to run the trained TF-IDF classifier.</p>
+                </div>
+
+                <div id="scanResultContent" class="hidden">
+                  <div id="verdictBanner" class="verdict-banner">
+                    <div>
+                      <div class="verdict-eyebrow">ML Classification Verdict</div>
+                      <div id="verdictLabel" class="verdict-title">--</div>
+                    </div>
+                    <div class="verdict-confidence-box">
+                      <div class="verdict-eyebrow">Confidence Score</div>
+                      <div id="confidenceValue" class="confidence-number">--%</div>
+                    </div>
+                  </div>
+
+                  <div class="prob-meter-wrap">
+                    <div class="prob-labels">
+                      <span>Phishing Probability: <strong id="phishProbText">--%</strong></span>
+                      <span>Safe Probability: <strong id="safeProbText">--%</strong></span>
+                    </div>
+                    <div class="prob-bar">
+                      <div id="phishProbFill" class="prob-fill-danger" style="width: 0%"></div>
+                    </div>
+                  </div>
+
+                  <div class="mini-metrics-grid">
+                    <div class="mini-metric">
+                      <span class="mini-label">Suspicious Keywords</span>
+                      <strong id="metricKeywordCount">0</strong>
+                    </div>
+                    <div class="mini-metric">
+                      <span class="mini-label">Extracted URLs</span>
+                      <strong id="metricUrlCount">0</strong>
+                    </div>
+                    <div class="mini-metric">
+                      <span class="mini-label">Suspicious URLs</span>
+                      <strong id="metricSuspiciousUrlCount">0</strong>
+                    </div>
+                    <div class="mini-metric">
+                      <span class="mini-label">Sender Domain</span>
+                      <strong id="metricSenderDomain">--</strong>
+                    </div>
+                  </div>
+
+                  <div class="subpanel">
+                    <h3 class="subpanel-title">Highlighted Email Content</h3>
+                    <p class="subpanel-hint">
+                      <mark class="hl-keyword">Keywords</mark> and <mark class="hl-url">URLs</mark> are safely highlighted with HTML escaping.
+                    </p>
+                    <div id="highlightedPreview" class="highlighted-preview"></div>
+                  </div>
+
+                  <div class="subpanel">
+                    <h3 class="subpanel-title">Detected Suspicious Keywords</h3>
+                    <div id="keywordsContainer" class="tags-wrap"></div>
+                  </div>
+
+                  <div class="subpanel">
+                    <h3 class="subpanel-title">Embedded URL Analysis</h3>
+                    <div id="emailUrlsContainer" class="url-cards-stack"></div>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ==================== 3. URL ANALYZER ==================== -->
+          <section id="urlAnalyzerView" data-section="url_analyzer" class="spa-section spa-hidden">
+            <div class="section-banner">
+              <h2 class="section-banner-title">Static URL Threat Analyzer</h2>
+              <p class="section-banner-sub">Inspect URLs for IP hosts, URL shorteners, missing HTTPS, homographs, and brand impersonation</p>
+            </div>
+
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">URL Inspection Console</h2>
+                  <p class="panel-subtitle">Paste one or more URLs (one per line or inside raw text). Links are never visited or fetched.</p>
+                </div>
+              </div>
+
+              <div class="preset-bar">
+                <span class="preset-label">Sample URL Sets:</span>
+                <button type="button" class="btn btn-chip" data-url-preset="suspicious">Suspicious Phishing URLs</button>
+                <button type="button" class="btn btn-chip" data-url-preset="mixed">Mixed URL Batch</button>
+                <button type="button" class="btn btn-chip" data-url-preset="legitimate">Official HTTPS URLs</button>
+              </div>
+
+              <form id="urlAnalyzeForm" class="scan-form" novalidate>
+                <div class="form-group">
+                  <label for="urlInput" class="form-label">Target URL(s) <span class="required-star">*</span></label>
+                  <textarea
+                    id="urlInput"
+                    name="url"
+                    rows="4"
+                    class="form-control code-textarea"
+                    placeholder="https://paypa1-verification.tk/login&#10;http://192.168.45.22/auth&#10;https://bit.ly/3xDhlFee"
+                    required
+                  ></textarea>
+                </div>
+
+                <div id="urlErrorBox" class="alert-box alert-error hidden" role="alert"></div>
+
+                <div class="form-actions">
+                  <button type="submit" id="analyzeUrlBtn" class="btn btn-primary">
+                    <span class="btn-spinner hidden" id="urlSpinner"></span>
+                    <span id="urlBtnText">Analyze URLs</span>
+                  </button>
+                  <button type="button" id="clearUrlBtn" class="btn btn-outline">Clear</button>
+                </div>
+              </form>
+            </article>
+
+            <div id="urlResultSection" class="hidden">
+              <div class="stats-grid stats-grid-6">
+                <article class="stat-card">
+                  <span class="stat-label">Total URLs</span>
+                  <div id="urlTotalCount" class="stat-value">0</div>
+                </article>
+                <article class="stat-card stat-card-danger">
+                  <span class="stat-label">Suspicious URLs</span>
+                  <div id="urlSuspiciousCount" class="stat-value text-danger">0</div>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">IP-Based URLs</span>
+                  <div id="urlIpCount" class="stat-value text-warning">0</div>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">URL Shorteners</span>
+                  <div id="urlShortenerCount" class="stat-value text-warning">0</div>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">Missing HTTPS</span>
+                  <div id="urlNonHttpsCount" class="stat-value text-danger">0</div>
+                </article>
+                <article class="stat-card">
+                  <span class="stat-label">Suspicious Domains</span>
+                  <div id="urlSuspiciousDomainCount" class="stat-value text-cyan">0</div>
+                </article>
+              </div>
+
+              <article class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Detailed URL Risk Assessment</h2>
+                    <p class="panel-subtitle">Lexical, structural, and domain impersonation checks</p>
+                  </div>
+                </div>
+                <div id="urlResultsList" class="url-cards-stack"></div>
+              </article>
+            </div>
+          </section>
+
+          <!-- ==================== 4. MODEL PERFORMANCE ==================== -->
+          <section id="performanceView" data-section="performance" class="spa-section spa-hidden">
+            <div class="section-banner">
+              <h2 class="section-banner-title">ML Model Performance &amp; Evaluation</h2>
+              <p class="section-banner-sub">Actual Scikit-learn metrics evaluated on the held-out stratified test split</p>
+            </div>
+
+            <article class="panel-card model-banner">
+              <div class="model-banner-grid">
+                <div>
+                  <div class="stat-label">Active Classifier</div>
+                  <div id="perfAlgorithm" class="banner-value">--</div>
+                </div>
+                <div>
+                  <div class="stat-label">Feature Vectorizer</div>
+                  <div id="perfVectorizer" class="banner-value">--</div>
+                </div>
+                <div>
+                  <div class="stat-label">Clean Dataset / Split</div>
+                  <div id="perfSplitInfo" class="banner-value">--</div>
+                </div>
+                <div>
+                  <div class="stat-label">TF-IDF Vocabulary</div>
+                  <div id="perfVocabSize" class="banner-value">--</div>
+                </div>
+              </div>
+            </article>
+
+            <div class="stats-grid">
+              <article class="stat-card stat-card-cyan">
+                <span class="stat-label">Test Accuracy</span>
+                <div id="perfAccuracy" class="stat-value text-cyan">--%</div>
+                <div class="stat-meta">Overall correct predictions</div>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Precision (Phishing)</span>
+                <div id="perfPrecision" class="stat-value">--%</div>
+                <div class="stat-meta">Low false-alarm rate</div>
+              </article>
+              <article class="stat-card">
+                <span class="stat-label">Recall (Phishing)</span>
+                <div id="perfRecall" class="stat-value">--%</div>
+                <div class="stat-meta">Phishing threat capture rate</div>
+              </article>
+              <article class="stat-card stat-card-safe">
+                <span class="stat-label">F1-Score</span>
+                <div id="perfF1" class="stat-value text-safe">--%</div>
+                <div class="stat-meta">Harmonic mean of precision &amp; recall</div>
+              </article>
+            </div>
+
+            <div class="grid-2-col">
+              <article class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Confusion Matrix Visualization</h2>
+                    <p class="panel-subtitle">Graphical chart of True/False Positives and Negatives on test data</p>
+                  </div>
+                </div>
+                <div class="chart-wrap">
+                  <canvas id="confusionMatrixChart" width="460" height="290" aria-label="Confusion Matrix Chart"></canvas>
+                </div>
+              </article>
+
+              <article class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Confusion Matrix Grid</h2>
+                    <p class="panel-subtitle">Actual labels vs. Model predictions (test set)</p>
+                  </div>
+                </div>
+                <div class="cm-grid-wrapper">
+                  <div class="cm-axis-top">Predicted Safe (0) &nbsp;|&nbsp; Predicted Phishing (1)</div>
+                  <div class="cm-grid">
+                    <div class="cm-cell cm-tn">
+                      <span class="cm-cell-tag">True Negative (TN)</span>
+                      <strong id="cmTN" class="cm-cell-val">--</strong>
+                      <span class="cm-cell-desc">Safe correctly classified Safe</span>
+                    </div>
+                    <div class="cm-cell cm-fp">
+                      <span class="cm-cell-tag">False Positive (FP)</span>
+                      <strong id="cmFP" class="cm-cell-val">--</strong>
+                      <span class="cm-cell-desc">Safe flagged as Phishing</span>
+                    </div>
+                    <div class="cm-cell cm-fn">
+                      <span class="cm-cell-tag">False Negative (FN)</span>
+                      <strong id="cmFN" class="cm-cell-val">--</strong>
+                      <span class="cm-cell-desc">Phishing missed as Safe</span>
+                    </div>
+                    <div class="cm-cell cm-tp">
+                      <span class="cm-cell-tag">True Positive (TP)</span>
+                      <strong id="cmTP" class="cm-cell-val">--</strong>
+                      <span class="cm-cell-desc">Phishing correctly caught</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <div class="grid-2-col">
+              <article class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Classification Report</h2>
+                    <p class="panel-subtitle">Per-class precision, recall, F1-score, and support</p>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="data-table">
+                    <thead>
+                      <tr>
+                        <th>Class / Average</th>
+                        <th>Precision</th>
+                        <th>Recall</th>
+                        <th>F1-Score</th>
+                        <th>Support</th>
+                      </tr>
+                    </thead>
+                    <tbody id="classificationReportBody">
+                      <tr>
+                        <td colspan="5" class="empty-cell">Loading classification report...</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </article>
+
+              <article class="panel-card">
+                <div class="panel-header">
+                  <div>
+                    <h2 class="panel-title">Dataset &amp; Algorithm Comparison</h2>
+                    <p class="panel-subtitle">Data hygiene counts and comparison against baseline model</p>
+                  </div>
+                </div>
+                <div id="datasetSummaryList" class="kv-list"></div>
+                <div class="subpanel">
+                  <h3 class="subpanel-title">Baseline Benchmark Comparison</h3>
+                  <div id="baselineComparisonBox" class="kv-list"></div>
+                </div>
+              </article>
+            </div>
+
+            <article class="panel-card">
+              <div class="panel-header">
+                <div>
+                  <h2 class="panel-title">Top Learned TF-IDF Indicators</h2>
+                  <p class="panel-subtitle">Highest-weighted tokens learned during training (no hardcoded rules)</p>
+                </div>
+              </div>
+              <div class="grid-2-col">
+                <div>
+                  <h3 class="subpanel-title text-danger">Top Phishing Signals</h3>
+                  <div id="topPhishingFeatures" class="tags-wrap"></div>
+                </div>
+                <div>
+                  <h3 class="subpanel-title text-safe">Top Legitimate (Safe) Signals</h3>
+                  <div id="topSafeFeatures" class="tags-wrap"></div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <!-- ==================== 5. ANALYSIS HISTORY ==================== -->
+          <section id="historyView" data-section="history" class="spa-section spa-hidden">
+            <div class="section-banner">
+              <h2 class="section-banner-title">Email Analysis History</h2>
+              <p class="section-banner-sub">SQLite-persisted log of every email scanned through the detection engine</p>
+            </div>
+
+            <article class="panel-card">
+              <div class="history-toolbar">
+                <div class="history-filters">
+                  <input
+                    type="search"
+                    id="historySearchInput"
+                    class="form-control search-input"
+                    placeholder="Search by subject, sender, or preview..."
+                  >
+                  <select id="historyFilterSelect" class="form-control filter-select" aria-label="Filter by classification">
+                    <option value="">All Classifications</option>
+                    <option value="phishing">Phishing Only</option>
+                    <option value="safe">Safe Only</option>
+                  </select>
+                  <button id="refreshHistoryBtn" type="button" class="btn btn-outline">Refresh</button>
+                </div>
+                <button id="clearHistoryBtn" type="button" class="btn btn-danger">Clear History</button>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Classification</th>
+                      <th>Confidence</th>
+                      <th>Subject</th>
+                      <th>Sender</th>
+                      <th>URLs</th>
+                      <th>Date (UTC)</th>
+                      <th>Inspect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="historyTableBody">
+                    <tr>
+                      <td colspan="8" class="empty-cell">Loading analysis history...</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </article>
+
+            <div id="historyDetailModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+              <div class="modal-card">
+                <div class="modal-header">
+                  <h2 id="modalTitle" class="panel-title">Analysis Record Details</h2>
+                  <button id="closeModalBtn" type="button" class="modal-close" aria-label="Close modal">&times;</button>
+                </div>
+                <div id="modalBody" class="modal-body"></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== 6. ABOUT PROJECT ==================== -->
+          <section id="aboutView" data-section="about" class="spa-section spa-hidden">
+            <div class="section-banner">
+              <h2 class="section-banner-title">About PhishGuard AI</h2>
+              <p class="section-banner-sub">College Cybersecurity Internship Project — Machine Learning Phishing Email Detection System</p>
+            </div>
+
+            <div class="grid-2-col">
+              <article class="panel-card">
+                <h2 class="panel-title">Project Overview &amp; Objectives</h2>
+                <p class="prose-p">
+                  <strong>PhishGuard AI</strong> is an end-to-end cybersecurity web application built to detect phishing emails
+                  using Natural Language Processing (NLP), supervised Machine Learning, and static URL threat heuristics.
+                </p>
+                <ul class="styled-list">
+                  <li>Classify emails as <strong>Phishing</strong> or <strong>Safe</strong> using a trained Scikit-learn model.</li>
+                  <li>Extract textual, urgency-keyword, and URL-based risk features safely offline.</li>
+                  <li>Expose clean REST APIs via Flask with SQLite persistence for auditing past scans.</li>
+                  <li>Visualize real test-split accuracy, precision, recall, F1-score, and confusion matrix.</li>
+                </ul>
+              </article>
+
+              <article class="panel-card">
+                <h2 class="panel-title">Technology Stack</h2>
+                <div class="stack-grid">
+                  <div class="stack-item">
+                    <div class="stack-cat">Backend &amp; Persistence</div>
+                    <div class="stack-val">Python, Flask, SQLite3</div>
+                  </div>
+                  <div class="stack-item">
+                    <div class="stack-cat">Machine Learning</div>
+                    <div class="stack-val">Scikit-learn, Pandas, NumPy, Joblib</div>
+                  </div>
+                  <div class="stack-item">
+                    <div class="stack-cat">NLP &amp; Classification</div>
+                    <div class="stack-val">TF-IDF Vectorizer (1-2 n-grams), Logistic Regression</div>
+                  </div>
+                  <div class="stack-item">
+                    <div class="stack-cat">Frontend Interface</div>
+                    <div class="stack-val">HTML5, CSS3, Vanilla JS, Canvas Charts</div>
+                  </div>
+                </div>
+              </article>
+            </div>
+
+            <article class="panel-card">
+              <h2 class="panel-title">Machine Learning &amp; Security Architecture</h2>
+              <div class="pipeline-steps">
+                <div class="pipeline-step">
+                  <span class="step-num">01</span>
+                  <h3>Dataset Cleaning</h3>
+                  <p>Loads CSV datasets, normalizes labels, strips HTML tags, drops missing records, and removes duplicates.</p>
+                </div>
+                <div class="pipeline-step">
+                  <span class="step-num">02</span>
+                  <h3>TF-IDF Vectorization</h3>
+                  <p>Fits a 5,000-feature unigram/bigram TF-IDF vectorizer strictly on the 80% training split to prevent leakage.</p>
+                </div>
+                <div class="pipeline-step">
+                  <span class="step-num">03</span>
+                  <h3>Model Training &amp; Export</h3>
+                  <p>Trains Logistic Regression (and compares Multinomial Naive Bayes), evaluates on the 20% test set, and saves Joblib artifacts.</p>
+                </div>
+                <div class="pipeline-step">
+                  <span class="step-num">04</span>
+                  <h3>Static Safe Inspection</h3>
+                  <p>Treats email bodies and URLs as untrusted input—never executes scripts, resolves DNS, or opens external links.</p>
+                </div>
+              </div>
+            </article>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Backend API Configuration Modal -->
+  <div id="backendConfigModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="backendModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="backendModalTitle" class="panel-title">Backend API Configuration</h2>
+        <button id="closeBackendModalBtn" type="button" class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="backendConfigForm" class="scan-form" novalidate>
+        <p class="prose-p">
+          When hosting this static frontend on <strong>GitHub Pages</strong>, connect it to your deployed
+          <strong>Render</strong> Flask backend URL (e.g., <code>https://phishguard-api.onrender.com</code>).
+          Leave blank for same-origin Flask hosting.
+        </p>
+        <div class="form-group">
+          <label for="backendApiUrlInput" class="form-label">Flask / Render Backend Base URL</label>
+          <input
+            type="url"
+            id="backendApiUrlInput"
+            class="form-control code-textarea"
+            placeholder="https://your-service.onrender.com"
+          >
+        </div>
+        <div id="backendConfigError" class="alert-box alert-error hidden" role="alert"></div>
+        <div class="form-actions">
+          <button type="submit" id="saveBackendConfigBtn" class="btn btn-primary">
+            <span class="btn-spinner hidden" id="backendConfigSpinner"></span>
+            <span id="saveBackendConfigText">Save &amp; Connect</span>
+          </button>
+          <button type="button" id="resetBackendUrlBtn" class="btn btn-outline">Reset to Default</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Configurable Backend URL (connected to Render deployment) -->
+  <script>
+    window.PHISHGUARD_CONFIG = {
+      apiBaseUrl: "https://phishing-email-detector-2itj.onrender.com"
+    };
+  </script>
+  <script src="./pushgaurd/static/js/main.js" onerror="var s=document.createElement('script');s.src='./static/js/main.js';document.body.appendChild(s);"></script>
+</body>
+</html>

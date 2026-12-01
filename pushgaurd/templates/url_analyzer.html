@@ -1,0 +1,86 @@
+<section id="urlAnalyzerView" data-section="url_analyzer" class="spa-section {% if active_page != 'url_analyzer' %}spa-hidden{% endif %}">
+  <div class="section-banner">
+    <h2 class="section-banner-title">Static URL Threat Analyzer</h2>
+    <p class="section-banner-sub">Inspect URLs for IP hosts, URL shorteners, missing HTTPS, homographs, and brand impersonation</p>
+  </div>
+
+  <article class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">URL Inspection Console</h2>
+        <p class="panel-subtitle">Paste one or more URLs (one per line or inside raw text). Links are never visited or fetched.</p>
+      </div>
+    </div>
+
+    <div class="preset-bar">
+      <span class="preset-label">Sample URL Sets:</span>
+      <button type="button" class="btn btn-chip" data-url-preset="suspicious">Suspicious Phishing URLs</button>
+      <button type="button" class="btn btn-chip" data-url-preset="mixed">Mixed URL Batch</button>
+      <button type="button" class="btn btn-chip" data-url-preset="legitimate">Official HTTPS URLs</button>
+    </div>
+
+    <form id="urlAnalyzeForm" class="scan-form" novalidate>
+      <div class="form-group">
+        <label for="urlInput" class="form-label">Target URL(s) <span class="required-star">*</span></label>
+        <textarea
+          id="urlInput"
+          name="url"
+          rows="4"
+          class="form-control code-textarea"
+          placeholder="https://paypa1-verification.tk/login&#10;http://192.168.45.22/auth&#10;https://bit.ly/3xDhlFee"
+          required
+        ></textarea>
+      </div>
+
+      <div id="urlErrorBox" class="alert-box alert-error hidden" role="alert"></div>
+
+      <div class="form-actions">
+        <button type="submit" id="analyzeUrlBtn" class="btn btn-primary">
+          <span class="btn-spinner hidden" id="urlSpinner"></span>
+          <span id="urlBtnText">Analyze URLs</span>
+        </button>
+        <button type="button" id="clearUrlBtn" class="btn btn-outline">Clear</button>
+      </div>
+    </form>
+  </article>
+
+  <!-- Summary Strip -->
+  <div id="urlResultSection" class="hidden">
+    <div class="stats-grid stats-grid-6">
+      <article class="stat-card">
+        <span class="stat-label">Total URLs</span>
+        <div id="urlTotalCount" class="stat-value">0</div>
+      </article>
+      <article class="stat-card stat-card-danger">
+        <span class="stat-label">Suspicious URLs</span>
+        <div id="urlSuspiciousCount" class="stat-value text-danger">0</div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">IP-Based URLs</span>
+        <div id="urlIpCount" class="stat-value text-warning">0</div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">URL Shorteners</span>
+        <div id="urlShortenerCount" class="stat-value text-warning">0</div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Missing HTTPS</span>
+        <div id="urlNonHttpsCount" class="stat-value text-danger">0</div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Suspicious Domains</span>
+        <div id="urlSuspiciousDomainCount" class="stat-value text-cyan">0</div>
+      </article>
+    </div>
+
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Detailed URL Risk Assessment</h2>
+          <p class="panel-subtitle">Lexical, structural, and domain impersonation checks</p>
+        </div>
+      </div>
+      <div id="urlResultsList" class="url-cards-stack"></div>
+    </article>
+  </div>
+</section>

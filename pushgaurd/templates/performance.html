@@ -1,0 +1,165 @@
+<section id="performanceView" data-section="performance" class="spa-section {% if active_page != 'performance' %}spa-hidden{% endif %}">
+  <div class="section-banner">
+    <h2 class="section-banner-title">ML Model Performance & Evaluation</h2>
+    <p class="section-banner-sub">Actual Scikit-learn metrics evaluated on the held-out stratified test split</p>
+  </div>
+
+  <!-- Model Info Strip -->
+  <article class="panel-card model-banner">
+    <div class="model-banner-grid">
+      <div>
+        <div class="stat-label">Active Classifier</div>
+        <div id="perfAlgorithm" class="banner-value">--</div>
+      </div>
+      <div>
+        <div class="stat-label">Feature Vectorizer</div>
+        <div id="perfVectorizer" class="banner-value">--</div>
+      </div>
+      <div>
+        <div class="stat-label">Clean Dataset / Split</div>
+        <div id="perfSplitInfo" class="banner-value">--</div>
+      </div>
+      <div>
+        <div class="stat-label">TF-IDF Vocabulary</div>
+        <div id="perfVocabSize" class="banner-value">--</div>
+      </div>
+    </div>
+  </article>
+
+  <!-- 4 Evaluation Metric Cards -->
+  <div class="stats-grid">
+    <article class="stat-card stat-card-cyan">
+      <span class="stat-label">Test Accuracy</span>
+      <div id="perfAccuracy" class="stat-value text-cyan">--%</div>
+      <div class="stat-meta">Overall correct predictions</div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Precision (Phishing)</span>
+      <div id="perfPrecision" class="stat-value">--%</div>
+      <div class="stat-meta">Low false-alarm rate</div>
+    </article>
+    <article class="stat-card">
+      <span class="stat-label">Recall (Phishing)</span>
+      <div id="perfRecall" class="stat-value">--%</div>
+      <div class="stat-meta">Phishing threat capture rate</div>
+    </article>
+    <article class="stat-card stat-card-safe">
+      <span class="stat-label">F1-Score</span>
+      <div id="perfF1" class="stat-value text-safe">--%</div>
+      <div class="stat-meta">Harmonic mean of precision & recall</div>
+    </article>
+  </div>
+
+  <!-- Graphical Confusion Matrix + Breakdown -->
+  <div class="grid-2-col">
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Confusion Matrix Visualization</h2>
+          <p class="panel-subtitle">Graphical chart of True/False Positives and Negatives on test data</p>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="confusionMatrixChart" width="460" height="290" aria-label="Confusion Matrix Chart"></canvas>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Confusion Matrix Grid</h2>
+          <p class="panel-subtitle">Actual labels vs. Model predictions (test set)</p>
+        </div>
+      </div>
+      <div class="cm-grid-wrapper">
+        <div class="cm-axis-top">Predicted Safe (0) &nbsp;|&nbsp; Predicted Phishing (1)</div>
+        <div class="cm-grid">
+          <div class="cm-cell cm-tn">
+            <span class="cm-cell-tag">True Negative (TN)</span>
+            <strong id="cmTN" class="cm-cell-val">0</strong>
+            <span class="cm-cell-desc">Safe correctly classified Safe</span>
+          </div>
+          <div class="cm-cell cm-fp">
+            <span class="cm-cell-tag">False Positive (FP)</span>
+            <strong id="cmFP" class="cm-cell-val">0</strong>
+            <span class="cm-cell-desc">Safe flagged as Phishing</span>
+          </div>
+          <div class="cm-cell cm-fn">
+            <span class="cm-cell-tag">False Negative (FN)</span>
+            <strong id="cmFN" class="cm-cell-val">0</strong>
+            <span class="cm-cell-desc">Phishing missed as Safe</span>
+          </div>
+          <div class="cm-cell cm-tp">
+            <span class="cm-cell-tag">True Positive (TP)</span>
+            <strong id="cmTP" class="cm-cell-val">0</strong>
+            <span class="cm-cell-desc">Phishing correctly caught</span>
+          </div>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Classification Report & Baseline Comparison -->
+  <div class="grid-2-col">
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Classification Report</h2>
+          <p class="panel-subtitle">Per-class precision, recall, F1-score, and support</p>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Class / Average</th>
+              <th>Precision</th>
+              <th>Recall</th>
+              <th>F1-Score</th>
+              <th>Support</th>
+            </tr>
+          </thead>
+          <tbody id="classificationReportBody">
+            <tr>
+              <td colspan="5" class="empty-cell">Loading classification report...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </article>
+
+    <article class="panel-card">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">Dataset & Algorithm Comparison</h2>
+          <p class="panel-subtitle">Data hygiene counts and comparison against baseline model</p>
+        </div>
+      </div>
+      <div id="datasetSummaryList" class="kv-list"></div>
+      <div class="subpanel">
+        <h3 class="subpanel-title">Baseline Benchmark Comparison</h3>
+        <div id="baselineComparisonBox" class="kv-list"></div>
+      </div>
+    </article>
+  </div>
+
+  <!-- Top Learned N-grams -->
+  <article class="panel-card">
+    <div class="panel-header">
+      <div>
+        <h2 class="panel-title">Top Learned TF-IDF Indicators</h2>
+        <p class="panel-subtitle">Highest-weighted tokens learned during training (no hardcoded rules)</p>
+      </div>
+    </div>
+    <div class="grid-2-col">
+      <div>
+        <h3 class="subpanel-title text-danger">Top Phishing Signals</h3>
+        <div id="topPhishingFeatures" class="tags-wrap"></div>
+      </div>
+      <div>
+        <h3 class="subpanel-title text-safe">Top Legitimate (Safe) Signals</h3>
+        <div id="topSafeFeatures" class="tags-wrap"></div>
+      </div>
+    </div>
+  </article>
+</section>

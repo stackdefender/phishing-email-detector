@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block title %}PhishGuard AI | Unified Phishing Email Detection Console{% endblock %}
+
+{% block content %}
+<div id="spaRoot" data-initial-section="{{ active_page | default('dashboard') }}">
+  {% include "dashboard.html" %}
+  {% include "scanner.html" %}
+  {% include "url_analyzer.html" %}
+  {% include "performance.html" %}
+  {% include "history.html" %}
+  {% include "about.html" %}
+</div>
+{% endblock %}
